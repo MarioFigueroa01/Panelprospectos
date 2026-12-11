@@ -29,6 +29,30 @@ nav button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 .top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}.top button{padding:8px 12px;font-size:14px}
 #auth input[type=email],#auth input[type=password]{width:100%;margin-top:4px;background:var(--bg)}
 .link{background:none;border:0;text-decoration:underline;font-weight:400}
+
+/* colores por sección */
+:root{--c:#16a34a;--ct:#dcfce7;--bg:#e8f1ff;--card:#fff;--fg:#0f1b2d;--mut:#4a5b73;--line:#c5d3e6;--acc:#16a34a;--on:#fff;
+--s1:#16a34a;--s1t:#dcfce7;--s2:#2563eb;--s2t:#dbeafe;--s3:#7c3aed;--s3t:#ede9fe;--s4:#ea580c;--s4t:#ffedd5;--rd:#db2777;--rdt:#fce7f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#162033;--fg:#eef3fb;--mut:#a7b6cc;--line:#2c3c57;--s1:#4ade80;--s1t:#12321f;--s2:#60a5fa;--s2t:#14284d;--s3:#a78bfa;--s3t:#271d4d;--s4:#fb923c;--s4t:#40220e;--rd:#f472b6;--rdt:#451530;--on:#07130c}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#162033;--fg:#eef3fb;--mut:#a7b6cc;--line:#2c3c57;--s1:#4ade80;--s1t:#12321f;--s2:#60a5fa;--s2t:#14284d;--s3:#a78bfa;--s3t:#271d4d;--s4:#fb923c;--s4t:#40220e;--rd:#f472b6;--rdt:#451530;--on:#07130c;color-scheme:dark}
+#enviar{--c:var(--s1);--ct:var(--s1t)}#enviar[data-r=danza]{--c:var(--rd);--ct:var(--rdt)}
+#agregar{--c:var(--s2);--ct:var(--s2t)}#mensajes{--c:var(--s3);--ct:var(--s3t)}#contactos{--c:var(--s4);--ct:var(--s4t)}
+body{background:linear-gradient(180deg,var(--ct,var(--s1t)) 0,var(--bg) 260px) var(--bg) no-repeat;background-attachment:scroll}
+body[data-tab=agregar]{--ct:var(--s2t)}body[data-tab=mensajes]{--ct:var(--s3t)}body[data-tab=contactos]{--ct:var(--s4t)}body[data-tab=enviar]{--ct:var(--s1t)}body[data-r=danza][data-tab=enviar]{--ct:var(--rdt)}
+section .card{border:2px solid var(--c);border-top-width:7px;background:linear-gradient(var(--ct),var(--card) 90px)}
+section h1,section h2{color:var(--c)}
+section .main{background:var(--c);border-color:var(--c);color:var(--on)}
+section .bar{background:var(--ct);border:1px solid var(--c);height:14px}section .bar i{background:var(--c)}
+section select,section textarea{border:2px solid var(--c)}
+#contactos .card.st-pend{border-color:#94a3b8}#contactos .card.st-env{border-color:var(--s2);border-top-color:var(--s2)}
+#contactos .card.st-resp{border-color:var(--s1);border-top-color:var(--s1)}#contactos .card.st-cli{border-color:#eab308;border-top-color:#eab308}
+#contactos .card.st-no{border-color:#dc2626;border-top-color:#dc2626;opacity:.8}
+nav{border-top:0;box-shadow:0 -2px 10px #0003}
+nav button{font-weight:700;border-radius:12px}
+nav button[data-t=enviar]{background:var(--s1t);color:var(--s1)}nav button[data-t=agregar]{background:var(--s2t);color:var(--s2)}
+nav button[data-t=mensajes]{background:var(--s3t);color:var(--s3)}nav button[data-t=contactos]{background:var(--s4t);color:var(--s4)}
+nav button[data-t=enviar][aria-selected=true]{background:var(--s1);color:var(--on)}nav button[data-t=agregar][aria-selected=true]{background:var(--s2);color:#fff}
+nav button[data-t=mensajes][aria-selected=true]{background:var(--s3);color:#fff}nav button[data-t=contactos][aria-selected=true]{background:var(--s4);color:#fff}
 </style>
 <script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -144,6 +168,7 @@ function render(){
   $("fill").style.width=Math.min(100,sent/data.goal*100)+"%";
   const mine=all.filter(([,p])=>p.r===data.cur),set_=data.rubros[data.cur];
   const queue=[...mine.filter(([,p])=>p.st==="env"&&p.n===1&&Date.now()-p.at>2*864e5),...mine.filter(([,p])=>p.st==="pend")];
+  $("enviar").dataset.r=document.body.dataset.r=data.cur;
   const box=$("now");box.replaceChildren();
   if(sent>=data.goal)box.append(el("h2","","Listo por hoy"),el("p","","Mañana seguís. Revisá en Contactos quién te respondió."));
   else if(!queue.length){
@@ -165,7 +190,7 @@ function render(){
   $("totals").textContent=Object.entries(LABEL).map(([k,v])=>v+": "+all.filter(([,p])=>p.st===k).length).join(" · ");
   const list=$("list");list.replaceChildren();
   all.slice().reverse().forEach(([num,p])=>{
-    const c=el("div","card"),row=el("div","row"),s=el("select"),del=el("button","","Borrar");
+    const c=el("div","card st-"+p.st),row=el("div","row"),s=el("select"),del=el("button","","Borrar");
     s.setAttribute("aria-label","Estado");
     for(const[k,v]of Object.entries(LABEL)){const o=el("option","",v);o.value=k;s.append(o)}
     s.value=p.st;s.onchange=()=>set(num,{...p,st:s.value,...(s.value==="pend"?{at:0,n:0}:{})});
@@ -173,7 +198,7 @@ function render(){
     row.append(s,del);c.append(el("strong","",p.name||"Sin nombre"),el("span","mut",(RUBRO[p.r]||"Sin rubro")+" · +"+num),row);list.append(c);
   });
 }
-function show(t){for(const b of $("nav").children){b.setAttribute("aria-selected",b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}scrollTo(0,0)}
+function show(t){for(const b of $("nav").children){b.setAttribute("aria-selected",b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}document.body.dataset.tab=t;scrollTo(0,0)}
 $("nav").onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
 $("undo").onclick=()=>{if(last)set(...last);last=null;$("undo").hidden=true};
 $("add").onclick=()=>{
