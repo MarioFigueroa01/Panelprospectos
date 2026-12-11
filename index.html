@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de Prospectos</title>
+<style>
+:root{--bg:#eef3f1;--card:#fff;--fg:#10231e;--mut:#556b65;--line:#d3dfdb;--acc:#0b6b53;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1614;--card:#15221f;--fg:#e6f0ed;--mut:#9bb0aa;--line:#293b36;--acc:#3fcf9f;--on:#06241b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1614;--card:#15221f;--fg:#e6f0ed;--mut:#9bb0aa;--line:#293b36;--acc:#3fcf9f;--on:#06241b;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:16px 16px 90px}
+main{max-width:520px;margin:auto}
+section,.card{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
+h1{font-size:30px;margin:0}h2{font-size:19px;margin:0}p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--acc)}
+button,.go,select,textarea,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+button,.go{cursor:pointer;font-weight:600;text-align:center;text-decoration:none}
+.main{display:block;background:var(--acc);border-color:var(--acc);color:var(--on)}
+.go.main{font-size:19px;padding:17px}
+textarea{width:100%;background:var(--bg)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;padding:12px 2px;font-size:14px;border:0}
+nav button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+.top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}.top button{padding:8px 12px;font-size:14px}
+#auth input[type=email],#auth input[type=password]{width:100%;margin-top:4px;background:var(--bg)}
+.link{background:none;border:0;text-decoration:underline;font-weight:400}
+</style>
+<script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<main>
+<div class="top"><button id="theme" type="button"></button><button id="out" type="button" hidden>Salir</button></div>
+<p id="status" role="status"></p>
+<button id="retry" hidden>Reintentar</button>
+<form id="auth" class="card" hidden>
+  <h2 id="authTitle">Panel de Prospectos</h2>
+  <label id="emailBox">Gmail<input type="email" id="email" autocomplete="username"></label>
+  <label>Clave<input type="password" id="pass" autocomplete="current-password" minlength="6" required></label>
+  <label id="remBox"><input type="checkbox" id="remember" checked> Recordarme en este celular</label>
+  <button class="main" id="enter">Entrar</button>
+  <button class="link" type="button" id="forgot">Olvidé mi clave</button>
+  <p id="authOut" role="status"></p>
+</form>
+<div id="app" hidden>
+<section id="enviar">
+  <label>Estoy escribiendo a<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+  <div><h1 id="count"></h1><div class="bar"><i id="fill"></i></div></div>
+  <div class="card" id="now"></div>
+  <button id="undo" hidden>Deshacer el último</button>
+</section>
+<section id="agregar" hidden>
+  <div class="card">
+    <h2>Pegá los números</h2>
+    <p class="mut">Uno por línea, con característica. Ejemplo: Carla, 385 4000000</p>
+    <label>¿Qué son estos números?<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+    <textarea id="bulk" rows="9" aria-label="Números"></textarea>
+    <button class="main" id="add">Agregar</button>
+    <p id="addOut" role="status"></p>
+  </div>
+</section>
+<section id="mensajes" hidden>
+  <div class="card">
+    <h2>Tus mensajes</h2>
+    <label>Mensajes para<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+    <p class="mut">{nombre} se cambia por el nombre del contacto. Se guarda solo.</p>
+    <label>Mensaje 1<textarea id="m0" rows="5"></textarea></label>
+    <label>Mensaje 2<textarea id="m1" rows="5"></textarea></label>
+    <label>Mensaje 3<textarea id="m2" rows="5"></textarea></label>
+    <label>Si no contestó (a los 2 días)<textarea id="m3" rows="4"></textarea></label>
+  </div>
+</section>
+<section id="contactos" hidden>
+  <div class="card">
+    <h2>Copia de seguridad</h2>
+    <p class="mut">Tus datos se guardan en tu cuenta. Podés bajar una copia cuando quieras.</p>
+    <div class="row"><button id="exp">Bajar copia</button><button id="imp">Restaurar copia</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p id="bkOut" role="status"></p>
+  </div>
+  <p class="mut" id="totals"></p>
+  <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+</div>
+</main>
+<nav id="nav" hidden>
+  <button data-t="enviar" aria-selected="true">Enviar</button>
+  <button data-t="agregar" aria-selected="false">Agregar</button>
+  <button data-t="mensajes" aria-selected="false">Mensajes</button>
+  <button data-t="contactos" aria-selected="false">Contactos</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id),KEY="prospectos-v1";
+const LABEL={pend:"Pendiente",env:"Enviado",resp:"Respondió",cli:"Cliente",no:"No molestar"};
+const FIN=" Si no te interesa, avisame y no te escribo más.";
+const DEF={goal:10,items:{},cur:"futbol",rubros:{
+futbol:{msgs:[
+"Hola, ¿cómo andan? Soy Martín, de Santiago. Les escribo a {nombre} porque estoy armando una app para llevar las cuotas de los chicos de la escuelita: se ve quién pagó, quién debe y se le avisa al padre por WhatsApp. ¿Les muestro cómo funciona?"+FIN,
+"Buenas, soy Martín. ¿Cómo llevan en {nombre} el control de las cuotas de los chicos? Tengo una app que marca quién está al día y quién debe. ¿Quieren verla?"+FIN,
+"Hola, soy Martín, de Santiago. Tengo una app para escuelas de fútbol que ordena las cuotas y ayuda a cobrar las atrasadas. ¿Les interesa que se la muestre a {nombre}?"+FIN],
+follow:"Hola, soy Martín. Les escribí hace unos días por la app de cuotas para la escuelita. ¿Quieren que se las muestre? Si no les interesa, no hay problema."},
+danza:{msgs:[
+"Hola, ¿cómo estás? Soy Martín, de Santiago. Te escribo a {nombre} porque estoy armando una app para llevar las cuotas de las alumnas y alumnos: ves quién pagó, quién debe y le avisás por WhatsApp. ¿Te muestro cómo funciona?"+FIN,
+"Buenas, soy Martín. ¿Cómo llevan en {nombre} las cuotas de la academia? Tengo una app que muestra quién está al día y quién debe. ¿Querés verla?"+FIN,
+"Hola, soy Martín, de Santiago. Tengo una app para academias de danza que ordena las cuotas mensuales y ayuda con las atrasadas. ¿Te interesa que te la muestre?"+FIN],
+follow:"Hola, soy Martín. Te escribí hace unos días por la app de cuotas para la academia. ¿Querés que te la muestre? Si no te interesa, no hay problema."}}};
+const RUBRO={futbol:"Fútbol",danza:"Danza"};
+const copy=o=>JSON.parse(JSON.stringify(o));
+let data=copy(DEF),last=null,user=null,ready=false,version=0,saved=0,chain=Promise.resolve(),timer;
+function status(t){$("status").textContent=t;$("status").hidden=!t}
+function save(){if(!ready)return;version++;clearTimeout(timer);flush()}
+function saveSoon(){if(!ready)return;version++;clearTimeout(timer);timer=setTimeout(flush,800)}
+function flush(){
+  clearTimeout(timer);
+  chain=chain.then(async()=>{
+    if(!ready||saved===version)return;
+    const v=version,{error}=await sb.from("panel").upsert({user_id:user.id,data,updated_at:new Date().toISOString()});
+    if(error){status("Sin guardar. Revisá la conexión, se reintenta solo.");timer=setTimeout(flush,5000)}
+    else{saved=v;status("")}
+  }).catch(()=>{status("Sin guardar. Revisá la conexión, se reintenta solo.");timer=setTimeout(flush,5000)});
+}
+function norm(raw){
+  const plus=raw.trim().startsWith("+");
+  let d=raw.replace(/\D/g,"").replace(/^00/,"");
+  if(plus&&!d.startsWith("54"))return d.length>=8&&d.length<=15?d:null;
+  if(d.startsWith("54")&&d.length>=12)d=d.slice(2).replace(/^9/,"");
+  d=d.replace(/^0/,"");
+  if(d.length===11&&d.startsWith("9"))d=d.slice(1);
+  if(d.length===12){for(const i of [2,3,4])if(d.substr(i,2)==="15"){d=d.slice(0,i)+d.slice(i+2);break}}
+  return d.length===10&&!d.startsWith("15")?"549"+d:null;
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function set(num,p){if(p)data.items[num]=p;else delete data.items[num];save();render()}
+const sorted=()=>Object.entries(data.items).sort((a,b)=>a[1].order-b[1].order);
+function render(){
+  const all=sorted(),today=new Date().toDateString();
+  const sent=all.filter(([,p])=>p.at&&new Date(p.at).toDateString()===today).length;
+  $("count").textContent=sent+" de "+data.goal+" hoy";
+  $("fill").style.width=Math.min(100,sent/data.goal*100)+"%";
+  const mine=all.filter(([,p])=>p.r===data.cur),set_=data.rubros[data.cur];
+  const queue=[...mine.filter(([,p])=>p.st==="env"&&p.n===1&&Date.now()-p.at>2*864e5),...mine.filter(([,p])=>p.st==="pend")];
+  const box=$("now");box.replaceChildren();
+  if(sent>=data.goal)box.append(el("h2","","Listo por hoy"),el("p","","Mañana seguís. Revisá en Contactos quién te respondió."));
+  else if(!queue.length){
+    const b=el("button","main","Agregar números");b.onclick=()=>show("agregar");
+    box.append(el("h2","",all.length?"No quedan pendientes en este rubro":"Empezá cargando números"),b);
+  }else{
+    const [num,p]=queue[0],follow=p.st==="env",msgs=set_.msgs.filter(m=>m.trim());
+    const base=follow?set_.follow:(msgs[Number(num.slice(-4))%msgs.length]||"");
+    const msg=(p.name?base:base.replace(/(\s+(a|en))?\s+\{nombre\}/g,"")).replace(/\{nombre\}/g,p.name).trim();
+    const a=el("a","go main","Enviar por WhatsApp");
+    a.href="https://wa.me/"+num+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
+    a.onclick=()=>setTimeout(()=>{last=[num,p];$("undo").hidden=false;set(num,{...p,st:"env",at:Date.now(),n:p.n+1})},300);
+    const row=el("div","row"),later=el("button","","Después"),no=el("button","","Descartar");
+    later.onclick=()=>set(num,{...p,order:Date.now()});
+    no.onclick=()=>{last=[num,p];$("undo").hidden=false;set(num,{...p,st:"no"})};
+    row.append(later,no);
+    box.append(el("p","mut",follow?"Segundo mensaje":"Siguiente"),el("h2","",p.name||"Sin nombre"),el("p","mut","+"+num),el("p","",msg),a,row);
+  }
+  $("totals").textContent=Object.entries(LABEL).map(([k,v])=>v+": "+all.filter(([,p])=>p.st===k).length).join(" · ");
+  const list=$("list");list.replaceChildren();
+  all.slice().reverse().forEach(([num,p])=>{
+    const c=el("div","card"),row=el("div","row"),s=el("select"),del=el("button","","Borrar");
+    s.setAttribute("aria-label","Estado");
+    for(const[k,v]of Object.entries(LABEL)){const o=el("option","",v);o.value=k;s.append(o)}
+    s.value=p.st;s.onchange=()=>set(num,{...p,st:s.value,...(s.value==="pend"?{at:0,n:0}:{})});
+    del.onclick=()=>{if(confirm("¿Borrar este contacto?"))set(num,null)};
+    row.append(s,del);c.append(el("strong","",p.name||"Sin nombre"),el("span","mut",(RUBRO[p.r]||"Sin rubro")+" · +"+num),row);list.append(c);
+  });
+}
+function show(t){for(const b of $("nav").children){b.setAttribute("aria-selected",b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}scrollTo(0,0)}
+$("nav").onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+$("undo").onclick=()=>{if(last)set(...last);last=null;$("undo").hidden=true};
+$("add").onclick=()=>{
+  const bad=[];let ok=0,dup=0;
+  for(const line of $("bulk").value.split("\n").filter(x=>x.trim())){
+    const m=line.match(/^(.*?)[\s,;:-]*(\+?[\d\s()./-]{8,})\s*$/),num=m&&norm(m[2]);
+    if(!num)bad.push(line);else if(data.items[num]){data.items[num].r=data.cur;dup++}
+    else{data.items[num]={name:m[1].trim().slice(0,60),r:data.cur,st:"pend",n:0,at:0,order:Date.now()+ok};ok++}
+  }
+  save();render();$("bulk").value=bad.join("\n");
+  $("addOut").textContent="Agregados: "+ok+". Ya estaban: "+dup+(bad.length?". Revisá los "+bad.length+" que quedaron en el cuadro.":".");
+};
+function fill(){const m=data.rubros[data.cur];[0,1,2].forEach(i=>$("m"+i).value=m.msgs[i]||"");$("m3").value=m.follow;document.querySelectorAll(".rubro").forEach(x=>x.value=data.cur)}
+document.querySelectorAll(".rubro").forEach(x=>x.onchange=()=>{data.cur=x.value;fill();save();render()});
+$("mensajes").oninput=e=>{if(e.target.tagName!=="TEXTAREA")return;data.rubros[data.cur]={msgs:[0,1,2].map(i=>$("m"+i).value),follow:$("m3").value};saveSoon();render()};
+$("exp").onclick=()=>{
+  const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  a.download="prospectos-copia.json";a.click();$("bkOut").textContent="Copia descargada.";
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!d.items)throw 0;
+    if(!confirm("Esto reemplaza lo que tenés ahora. ¿Seguir?"))return;
+    data={...data,...d};save();fill();render();$("bkOut").textContent="Copia restaurada.";
+  }catch(x){$("bkOut").textContent="Ese archivo no es una copia del panel."}
+  finally{e.target.value=""}
+};
+const goal=el("select");goal.setAttribute("aria-label","Mensajes por día");
+for(const n of [5,10,15]){const o=el("option","",n+" por día");o.value=n;goal.append(o)}
+goal.value=data.goal;goal.onchange=()=>{data.goal=Number(goal.value);save();render()};
+$("enviar").append(goal);
+
+const store={
+  getItem:k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{const keep=localStorage.getItem("recordar")!=="no";(keep?localStorage:sessionStorage).setItem(k,v);(keep?sessionStorage:localStorage).removeItem(k)}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}
+};
+let sb,recovering=location.hash.includes("type=recovery");
+function view(v){
+  $("auth").hidden=v!=="login"&&v!=="newpass";
+  $("app").hidden=$("nav").hidden=v!=="app";
+  $("out").hidden=v!=="app";
+  const np=v==="newpass";
+  $("emailBox").hidden=$("remBox").hidden=$("forgot").hidden=np;
+  $("authTitle").textContent=np?"Elegí tu clave nueva":"Panel de Prospectos";
+  $("enter").textContent=np?"Guardar clave":"Entrar";
+}
+async function load(){
+  $("retry").hidden=true;
+  const {data:row,error}=await sb.from("panel").select("data").eq("user_id",user.id).maybeSingle();
+  if(error){status("No se pudieron traer tus datos.");$("retry").hidden=false;return}
+  let old=null;
+  if(!row)try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  data={...copy(DEF),...(row?row.data:old)};
+  ready=true;status("");fill();goal.value=data.goal;render();view("app");
+  if(old){save();chain.then(()=>{if(saved===version)try{localStorage.removeItem(KEY)}catch(e){}})}
+}
+function reset(){clearTimeout(timer);user=null;ready=false;data=copy(DEF);last=null;version=saved=0;$("list").replaceChildren();$("now").replaceChildren();$("bulk").value="";$("undo").hidden=true}
+async function refresh(){if(!ready)return;if(saved!==version)return flush();const {data:row}=await sb.from("panel").select("data").eq("user_id",user.id).maybeSingle();if(row&&saved===version){data={...copy(DEF),...row.data};if($("mensajes").hidden)fill();goal.value=data.goal;render()}}
+document.addEventListener("visibilitychange",()=>document.hidden?flush():refresh());
+$("retry").onclick=load;
+$("out").onclick=async()=>{flush();await chain;if(saved!==version){status("Hay cambios sin guardar. Esperá a tener conexión.");return}await sb.auth.signOut({scope:"local"});reset();show("enviar");view("login")};
+$("auth").onsubmit=async e=>{
+  e.preventDefault();const out=$("authOut");out.textContent="Un momento…";
+  if(recovering){
+    const {error}=await sb.auth.updateUser({password:$("pass").value});
+    if(error){out.textContent="No se pudo cambiar. Probá con una clave distinta de al menos 6 caracteres.";return}
+    recovering=false;history.replaceState(null,"",location.pathname);out.textContent="";$("pass").value="";load();return;
+  }
+  try{localStorage.setItem("recordar",$("remember").checked?"si":"no")}catch(x){}
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+  out.textContent=error?"No se pudo entrar. Revisá el Gmail, la clave y la conexión.":"";
+  if(!error)$("pass").value="";
+};
+$("forgot").onclick=async()=>{
+  const email=$("email").value.trim(),out=$("authOut");
+  if(!email){out.textContent="Escribí tu Gmail y tocá de nuevo.";return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  out.textContent=error?"No se pudo enviar el correo. Probá de nuevo en un rato.":"Si el Gmail es el tuyo, te llega un correo. Mirá también en spam.";
+};
+function themeNow(){return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
+function label(){$("theme").textContent=themeNow()==="dark"?"☀️ Fondo claro":"🌙 Fondo oscuro"}
+$("theme").onclick=()=>{const t=themeNow()==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("tema",t)}catch(e){}label()};
+label();
+if(!window.supabase)status("No se pudo cargar. Revisá la conexión y recargá la página.");
+else{
+  sb=supabase.createClient("https://pebjnnttqoiyucxevqiz.supabase.co","sb_publishable_66sTuaFV9sRy0GQPGmPGmw_ADozFw_P",{auth:{storage:store}});
+  sb.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+    if(event==="PASSWORD_RECOVERY")recovering=true;
+    if(!session){reset();view("login");return}
+    const fresh=!user||user.id!==session.user.id;user=session.user;
+    if(recovering)view("newpass");else if(fresh)load();
+  },0));
+}
+</script>
+</body>
+</html>
