@@ -257,7 +257,7 @@ function render(){
   const tb=$("toca");tb.hidden=!due.length;tb.textContent="Hoy te toca escribirle a "+due.length+(due.length===1?" contacto":" contactos");tb.onclick=()=>show("hoy");
   document.querySelector('[data-t=hoy]').textContent="Hoy"+(due.length?" ("+due.length+")":"");
   const mine=all.filter(([,p])=>p.r===data.cur);
-  const queue=[...mine.filter(([,p])=>p.st==="env"&&p.n===1&&dueOf(p)&&dueOf(p)<=t),...mine.filter(([,p])=>p.st==="pend")];
+  const queue=mine.filter(([,p])=>p.st==="pend");
   const box=$("now");box.replaceChildren();
   if(sent>=data.goal)box.append(el("h2","","Listo por hoy"),el("p","","Mañana seguís. Mirá en Hoy quién te toca y en Contactos quién respondió."));
   else if(!queue.length){
