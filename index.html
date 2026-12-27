@@ -13,10 +13,10 @@
 :root[data-theme=dark]{--bg:#0b1220;--card:#162033;--fg:#eef3fb;--mut:#a7b6cc;--line:#2c3c57;--on:#07130c;--s1:#4ade80;--s1t:#12321f;--s2:#60a5fa;--s2t:#14284d;--s3:#a78bfa;--s3t:#271d4d;--s4:#fb923c;--s4t:#40220e;--s5:#f87171;--s5t:#4a1717;--rd:#f472b6;--rdt:#451530;--k-pend:#94a3b8;--k-env:#60a5fa;--k-resp:#2dd4bf;--k-int:#fbbf24;--k-cli:#4ade80;--k-no:#f87171;--onk:#0b1220;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:linear-gradient(180deg,var(--ct) 0,var(--bg) 260px) var(--bg) no-repeat;color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:16px 16px 96px}
-body[data-tab=enviar]{--ct:var(--s1t)}body[data-tab=enviar][data-r=danza]{--ct:var(--rdt)}body[data-tab=hoy]{--ct:var(--s5t)}body[data-tab=contactos]{--ct:var(--s4t)}body[data-tab=resumen]{--ct:var(--s2t)}body[data-tab=mas]{--ct:var(--s3t)}
+body[data-tab=enviar]{--ct:var(--s1t)}body[data-tab=enviar][data-r=danza]{--ct:var(--rdt)}body[data-tab=enviar][data-r=crecemarca]{--ct:var(--s3t)}body[data-tab=hoy]{--ct:var(--s5t)}body[data-tab=contactos]{--ct:var(--s4t)}body[data-tab=resumen]{--ct:var(--s2t)}body[data-tab=mas]{--ct:var(--s3t)}
 main{max-width:560px;margin:auto}
 section{display:flex;flex-direction:column;gap:12px}
-#enviar{--c:var(--s1);--ct:var(--s1t)}#enviar[data-r=danza]{--c:var(--rd);--ct:var(--rdt)}#hoy{--c:var(--s5);--ct:var(--s5t)}#contactos{--c:var(--s4);--ct:var(--s4t)}#resumen{--c:var(--s2);--ct:var(--s2t)}#mas{--c:var(--s3);--ct:var(--s3t)}
+#enviar{--c:var(--s1);--ct:var(--s1t)}#enviar[data-r=danza]{--c:var(--rd);--ct:var(--rdt)}#enviar[data-r=crecemarca]{--c:var(--s3);--ct:var(--s3t)}#hoy{--c:var(--s5);--ct:var(--s5t)}#contactos{--c:var(--s4);--ct:var(--s4t)}#resumen{--c:var(--s2);--ct:var(--s2t)}#mas{--c:var(--s3);--ct:var(--s3t)}
 .card{display:flex;flex-direction:column;gap:12px;background:linear-gradient(var(--ct),var(--card) 90px);border:2px solid var(--c,var(--line));border-top-width:7px;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
 #auth.card{--c:var(--s1);--ct:var(--s1t)}
 h1{font-size:30px;margin:0;color:var(--c)}h2{font-size:19px;margin:0;color:var(--c)}h3{font-size:15px;margin:0}p{margin:0}
@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;
 </form>
 <div id="app" hidden>
 <section id="enviar">
-  <label>Estoy escribiendo a<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+  <label>Estoy escribiendo a<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option><option value="crecemarca">CrecéMarca (oficios y servicios)</option></select></label>
   <div><h1 id="count"></h1><div class="bar"><i id="fill"></i></div></div>
   <button id="toca" hidden></button>
   <div class="card" id="now"></div>
@@ -86,7 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;
 </section>
 <section id="contactos" hidden>
   <input type="search" id="q" placeholder="Buscar por nombre o número" aria-label="Buscar">
-  <select id="fr" aria-label="Rubro"><option value="">Todos los rubros</option><option value="futbol">Fútbol</option><option value="danza">Danza</option></select>
+  <select id="fr" aria-label="Rubro"><option value="">Todos los rubros</option><option value="futbol">Fútbol</option><option value="danza">Danza</option><option value="crecemarca">CrecéMarca</option></select>
   <div class="chips" id="fs"></div>
   <p class="mut" id="cN"></p>
   <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -102,14 +102,14 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;
   <div class="card" id="agregar">
     <h2>Agregar números</h2>
     <p class="mut">Uno por línea, con característica. Ejemplo: Carla, 385 4000000</p>
-    <label>¿Qué son estos números?<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+    <label>¿Qué son estos números?<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option><option value="crecemarca">CrecéMarca (oficios y servicios)</option></select></label>
     <textarea id="bulk" rows="7" aria-label="Números"></textarea>
     <button class="main" id="add">Agregar</button>
     <p id="addOut" role="status"></p>
   </div>
   <div class="card" id="mensajes">
     <h2>Tus mensajes</h2>
-    <label>Mensajes para<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option></select></label>
+    <label>Mensajes para<select class="rubro" style="width:100%"><option value="futbol">Escuelas de fútbol</option><option value="danza">Academias de danza</option><option value="crecemarca">CrecéMarca (oficios y servicios)</option></select></label>
     <p class="mut">{nombre} se cambia por el nombre del contacto. Se guarda solo.</p>
     <label>Mensaje 1<textarea id="m0" rows="6"></textarea></label>
     <label>Mensaje 2<textarea id="m1" rows="5"></textarea></label>
@@ -148,8 +148,9 @@ danza:{msgs:[
 "Hola, ¿cómo estás? Soy Martín, de Santiago. Te escribo a {nombre} porque estoy armando una app para llevar las cuotas de las alumnas y alumnos: ves quién pagó, quién debe y le avisás por WhatsApp. ¿Te muestro cómo funciona?"+FIN,
 "Buenas, soy Martín. ¿Cómo llevan en {nombre} las cuotas de la academia? Tengo una app que muestra quién está al día y quién debe. ¿Querés verla?"+FIN,
 "Hola, soy Martín, de Santiago. Tengo una app para academias de danza que ordena las cuotas mensuales y ayuda con las atrasadas. ¿Te interesa que te la muestre?"+FIN],
-follow:"Hola, soy Martín. Te escribí hace unos días por la app de cuotas para la academia. ¿Querés que te la muestre? Si no te interesa, no hay problema."}}};
-const RUBRO={futbol:"Fútbol",danza:"Danza"};
+follow:"Hola, soy Martín. Te escribí hace unos días por la app de cuotas para la academia. ¿Querés que te la muestre? Si no te interesa, no hay problema."},
+crecemarca:{msgs:["Hola {nombre}, ¿qué tal? Disculpe la molestia. Soy Martín y creé CrecéMarca, una app para profesionales y negocios de servicios. Hace que sus clientes dejen su opinión con estrellas después del trabajo, y usted las muestra junto con sus fotos y su contacto en una página propia: ✅ Más confianza de los clientes nuevos ✅ Ve las opiniones en su panel ✅ Todo en un solo link para compartir por WhatsApp. Puedo darle 3 días de prueba gratis, sin compromiso. ¿Le muestro cómo funciona? Si prefiere que no le escriba, me avisa nomás.","",""],follow:"Hola, soy Martín. Le escribí hace unos días por CrecéMarca, la app para juntar opiniones de sus clientes. ¿Quiere que le muestre cómo funciona con la prueba gratis de 3 días? Si no le interesa, no hay problema."}}};
+const RUBRO={futbol:"Fútbol",danza:"Danza",crecemarca:"CrecéMarca"};
 const copy=o=>JSON.parse(JSON.stringify(o));
 let data=copy(DEF),last=null,user=null,ready=false,version=0,saved=0,chain=Promise.resolve(),timer;
 function status(t){$("status").textContent=t;$("status").hidden=!t}
@@ -180,7 +181,7 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const plus=n=>ymd(Date.now()+n*864e5);
 const nice=s=>{if(!s)return"";const[,m,d]=s.split("-");return s===plus(0)?"hoy":s===plus(1)?"mañana":d+"/"+m};
-function prep(){if(!Array.isArray(data.log))data.log=Object.values(data.items||{}).filter(p=>p.at).map(p=>p.at)}
+function prep(){if(!data.rubros)data.rubros={};for(const k in DEF.rubros)if(!data.rubros[k])data.rubros[k]=copy(DEF.rubros[k]);if(!Array.isArray(data.log))data.log=Object.values(data.items||{}).filter(p=>p.at).map(p=>p.at)}
 function dueOf(p){
   if(p.st==="pend"||p.st==="cli"||p.st==="no")return"";
   if(p.next)return p.next==="-"?"":p.next;
